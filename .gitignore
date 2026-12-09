@@ -1,0 +1,13 @@
+# Binary, anchored to the root so cmd/notoolbench is not swallowed.
+/notoolbench
+*.test
+
+# GoReleaser output
+/dist/
+
+coverage.out
+coverage.html
+.idea/
+.vscode/
+*.swp
+*~
