@@ -1,0 +1,33 @@
+version: "2"
+
+# `make lint` should be reproducible, so the defaults that hide findings are
+# turned off: golangci-lint otherwise stops at 50 issues per linter and 3 per
+# check, which quietly under-reports how much is actually outstanding.
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+linters:
+  settings:
+    errcheck:
+      # Closing a session or a file already failing has no error the caller
+      # could act on, and writes to stderr fail only when the terminal is
+      # gone. The attempt log's own Close after a write is checked.
+      exclude-functions:
+        - (*github.com/modelcontextprotocol/go-sdk/mcp.ClientSession).Close
+        - (*github.com/modelcontextprotocol/go-sdk/mcp.ServerSession).Close
+        - (*os.File).Close
+        - fmt.Fprintf
+        - fmt.Fprintln
+        - fmt.Fprint
+    staticcheck:
+      # golangci-lint's default set. Naming `checks` at all replaces the
+      # default list rather than adding to it, so the ST defaults are repeated.
+      checks:
+        - all
+        - -ST1000
+        - -ST1003
+        - -ST1016
+        - -ST1020
+        - -ST1021
+        - -ST1022

@@ -1,0 +1,43 @@
+name: release
+
+# Runs GoReleaser on every pushed semver tag (git tag v1.2.3 && git push --tags).
+# Also dispatchable against a tag ref, in case Actions drops the tag event.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  goreleaser:
+    runs-on: ubuntu-latest
+    # id-token for cosign keyless signing; contents: write for the release.
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+          cache: true
+      - name: Run tests
+        run: go test -race ./...
+      # cosign 2.6.5: keeps the --output-certificate/--output-signature flags
+      # the signs stanza uses (3.x dropped them).
+      - uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: "v2.6.5"
+      - name: Run GoReleaser
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
